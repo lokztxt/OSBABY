@@ -211,3 +211,139 @@ Host signlab-local
 - [ ] ทดสอบ audio device ด้วย `aplay -l`, `speaker-test`, ฟังเสียงไทยจาก `espeak-ng`
 - [ ] ทบทวน swap, service ที่ปิด, timestamp/timezone
 - [ ] สำรอง `signpi_phase1.img` และเก็บอย่างน้อยสองที่
+
+---
+
+# Phase 2 Simulation Log — MediaPipe Hand Landmarker
+
+วันที่: 2026-12-21
+
+> ทุกค่าประสิทธิภาพในหัวข้อนี้เป็น **PC-SIM บน x86_64 WSL** ไม่ใช่ Raspberry Pi 3
+
+## S-101 สร้าง virtual environment
+
+```bash
+mkdir -p /home/signlab/venvs
+python3 -m venv /home/signlab/venvs/sign2speech
+source /home/signlab/venvs/sign2speech/bin/activate
+python -m pip install --upgrade pip setuptools wheel
+```
+
+**เหตุผล:** เก็บแพ็กเกจของโปรเจกต์แยกจาก Python ระบบ และวาง venv ไว้บน filesystem ของ Linux
+ไม่ใช่ `/mnt/c` เพื่อลดปัญหาความเร็วและ permission ตอนรัน
+
+**ผลลัพธ์:** ใช้ Python 3.12.3 จาก `/home/signlab/venvs/sign2speech/bin/python`
+
+## S-102 ติดตั้งแพ็กเกจ Python
+
+```bash
+python -m pip install mediapipe opencv-python-headless numpy scikit-learn \
+  joblib pyyaml psutil gTTS
+python -m pip check
+python -m pip freeze --exclude-editable > requirements-sim-pc.txt
+```
+
+**เวอร์ชันสำคัญที่ได้จริงบน PC**
+
+| แพ็กเกจ | เวอร์ชัน |
+|---|---|
+| mediapipe | 1.5.0 |
+| opencv-python-headless / opencv-contrib-python | 5.1.0.95 |
+| numpy | 2.5.5 |
+| scikit-learn | 1.10.0 |
+| joblib | 1.6.0 |
+| PyYAML | 6.0.5 |
+| psutil | 7.2.2 |
+| gTTS | 2.5.4 |
+| scipy | 1.18.1 |
+
+`pip check` ตอบ No broken requirements found. MediaPipe 1.5.0 เปิดให้ใช้ `mp.tasks`
+แต่ไม่มี `mp.solutions` แล้ว จึงใช้ Tasks API ตามแผน
+
+**ข้อควรระวัง:** เวอร์ชันเหล่านี้เป็นของ PC เท่านั้น ต้องทดลองติดตั้งบน Pi แยกและบันทึกเวอร์ชันจริง
+ห้ามคัดลอกไฟล์นี้ไปใช้แทน `requirements.txt` ของ Pi โดยไม่ตรวจสอบ
+
+## S-103 แก้ error libGLESv2.so.2 ของ MediaPipe บน WSL
+
+**อาการ:** เรียก `HandLandmarker.create_from_options(options)` แล้วได้
+`OSError: libGLESv2.so.2: cannot open shared object file: No such file or directory`
+ทั้งที่ import แพ็กเกจสำเร็จ
+
+**วิธีแก้:** ติดตั้ง runtime library ของระบบ:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y libgles2 libegl1 libgl1
+```
+
+**ผลลัพธ์:** หลังติดตั้ง โมเดลโหลดและตรวจจับมือได้ตามปกติ
+
+**บทเรียน:** `pip check` ผ่านไม่ได้แปลว่า native runtime ครบ ต้องทดลองสร้าง task จริง
+และอ่าน error ให้ถึงชื่อ shared library ที่ขาด
+
+## S-104 ดาวน์โหลดโมเดลทางการและภาพทดสอบ
+
+สร้าง [tools/download_models.sh](../tools/download_models.sh) เพื่อดาวน์โหลดซ้ำได้และตรวจ SHA-256
+ก่อนยอมรับไฟล์:
+
+```bash
+./tools/download_models.sh
+```
+
+| ไฟล์ | แหล่งที่มา | SHA-256 ที่ตรวจได้ |
+|---|---|---|
+| `models/hand_landmarker.task` | `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task` | `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1` |
+| `tests/fixtures/woman_hands.jpg` | `https://storage.googleapis.com/mediapipe-tasks/hand_landmarker/woman_hands.jpg` | `70cbeb38e198c9862202e0979c21a99b40ca980d3e7b250176c85b1636a40f12` |
+
+**เหตุผลของแต่ละอย่าง:** โมเดลใช้อ่าน 21 landmarks จากมือ ภาพใช้ตรวจว่า pipeline ทำงานได้จริง
+ภาพนี้มีมือสองมือและไม่ใช่ท่ามือไทยในโครงงาน จึงใช้เฉพาะ smoke test ไม่ใช่ข้อมูลฝึกหรือทดสอบความแม่นยำ
+
+## S-105 เขียน HandTracker wrapper
+
+สร้าง [src/hand_tracker.py](../src/hand_tracker.py) ห่อ `mp.tasks.vision.HandLandmarker`
+ด้วยค่าตามแผน: `num_hands=1`, confidence เริ่มต้น 0.5
+
+- รับภาพ RGB dtype `uint8` รูปร่าง `(H, W, 3)`
+- คืนรายการ `HandDetection`; ถ้าไม่พบมือคืน `[]`; `detect_one()` คืน `None`
+- แต่ละ detection มี 21 `HandLandmark(x, y, z)`, handedness และ score
+- รองรับ `IMAGE` และ `VIDEO`; โหมด `VIDEO` บังคับ timestamp เป็นจำนวนเต็มที่เพิ่มขึ้นทุกครั้ง
+- มี context manager และ method `close()`
+
+## S-106 ทดสอบกับภาพทางการ
+
+```bash
+python tools/smoke_hand_landmarker.py 2>/tmp/mediapipe_info.log
+```
+
+**ผลลัพธ์จริง**
+
+- `hands_detected=2` เมื่อกำหนด `num_hands=2`
+- hand 0: 21 landmarks, handedness ที่โมเดลรายงาน = `Left`, score 0.936
+- hand 1: 21 landmarks, handedness ที่โมเดลรายงาน = `Right`, score 0.962
+- model initialization 170.514 ms
+- เรียกซ้ำกับภาพเดิม 5 ครั้ง: 40.244, 39.760, 40.680, 41.482, 40.348 ms
+- median 40.348 ms
+- ภาพ annotate: [evidence/phase2_smoke_hands.jpg](evidence/phase2_smoke_hands.jpg)
+- ข้อมูลตัวเลข landmarks และเวลา: [evidence/phase2_smoke_landmarks.json](evidence/phase2_smoke_landmarks.json)
+
+**ข้อจำกัด:** เป็นการทดสอบภาพนิ่งในโหมด IMAGE ซ้ำภาพเดิมบน x86_64 WSL ค่าเวลาใช้ตรวจว่าโค้ดทำงาน
+ไม่ใช่ FPS ของกล้องหรือ Pi 3 และ handedness เป็นเพียงค่าที่โมเดลรายงาน ยังต้องตรวจกับข้อมูลจริง
+
+## S-107 รัน unit tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+**ผลลัพธ์:** Ran 5 tests in 1.475s — OK
+
+ครอบคลุม: ภาพไม่มีมือ, หนึ่งมือได้ 21 landmarks, ภาพสองมือตรวจได้สองมือ, timestamp ของ VIDEO mode,
+และปฏิเสธอินพุตผิดรูปแบบ
+
+## งานถัดไปของ Phase 2 simulation
+
+- [ ] ออกแบบ `src/capture.py` ให้ใช้ไฟล์วิดีโอเป็นแหล่งภาพจำลองได้
+- [ ] สร้างวิดีโอทดสอบระยะสั้นสำหรับทดสอบ threading/latest-frame/drop-old-frame
+- [ ] ทดลองประมวลผลวิดีโอแบบข้ามเฟรมและเก็บเวลาเฉพาะ PC-SIM
+- [ ] เขียน `tools/benchmark.py` โดยแยกป้าย PC-SIM และรองรับการวัดจริงบน Pi
+- [ ] เมื่อได้บอร์ด: benchmark 60 วินาที × 6 การตั้งค่า และทดสอบความร้อน 10 นาทีบน Pi 3 จริง

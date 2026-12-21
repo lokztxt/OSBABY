@@ -16,7 +16,8 @@
 | SSH key login จาก Windows → WSL พอร์ต 2222 | ทดสอบผ่าน |
 | Git, Python venv/pip, htop, v4l-utils, ALSA utils, fswebcam, eSpeak NG, FFmpeg | ติดตั้งแล้ว |
 | กล้องและลำโพงจริงภายใน WSL | **ยังไม่ผ่าน — WSL ไม่เห็นอุปกรณ์** ต้องจำลองด้วยไฟล์วิดีโอ/เสียง และทดสอบจริงบน Pi |
-| Phase 2 (MediaPipe/benchmark) | ยังไม่เริ่มในแล็บนี้ |
+| Phase 2: MediaPipe Hand Landmarker smoke test บน PC | ผ่าน — ภาพตัวอย่างทางการ 2 มือ ได้มือละ 21 landmarks |
+| Phase 2: benchmark FPS/อุณหภูมิบน Pi 3 | **ยังไม่ได้ทำ — ต้องรอฮาร์ดแวร์จริง** |
 
 ดูรายละเอียดความจำลองได้/ไม่ได้ที่ [docs/simulation_guide.md](docs/simulation_guide.md)
 และผลการตรวจล่าสุดที่ [docs/test_results.md](docs/test_results.md)
@@ -63,6 +64,20 @@ ssh -p 2222 -i ~/.ssh/signlab_ed25519 signlab@127.0.0.1
 wsl --terminate Ubuntu-24.04
 ```
 
+## ลองรัน MediaPipe smoke test ด้วยตัวเอง
+
+ใน WSL bash:
+
+```bash
+source /home/signlab/venvs/sign2speech/bin/activate
+cd /mnt/c/Users/User/Documents/deepseek-harness/default-workspace/sign2speech
+python tools/smoke_hand_landmarker.py 2>/tmp/mediapipe_info.log
+```
+
+ผลลัพธ์ที่คาดหวัง: `hands_detected=2` และแต่ละมือมี `landmarks=21`
+ภาพที่วาดโครงมือแล้วอยู่ที่ [docs/evidence/phase2_smoke_hands.jpg](docs/evidence/phase2_smoke_hands.jpg)
+ข้อความ `INFO:` ของ MediaPipe ที่ส่งออก stderr เป็นเพียง log ปกติ ไม่ใช่ error
+
 ## โครงสร้าง
 
 ```text
@@ -75,12 +90,14 @@ sign2speech/
 │   ├── test_results.md       # ผลทดสอบ simulation
 │   └── evidence/             # หลักฐานจากคำสั่งจริง
 ├── tools/sim/                # สคริปต์สำหรับห้องทดลอง PC
-├── src/                      # ซอร์สที่จะย้ายไปใช้บน Pi ได้
-├── tests/
+├── tools/smoke_hand_landmarker.py
+├── tools/download_models.sh
+├── src/hand_tracker.py       # MediaPipe Tasks API wrapper พร้อมย้ายไปใช้บน Pi
+├── tests/                    # unittest + ภาพตัวอย่างขนาดเล็ก
 ├── systemd/
-├── models/
+├── models/                   # ไม่เก็บไฟล์โมเดลใน Git; ดาวน์โหลดด้วย tools/download_models.sh
 ├── data/{raw,processed,audio}/
-└── requirements.txt          # ยังไม่สร้าง: จะ pin หลังติดตั้งจริงใน Phase 2
+└── requirements-sim-pc.txt   # เวอร์ชันที่ใช้ได้จริงบน PC; ไม่ใช่ชุดสำหรับ Pi
 ```
 
 ## กติกาของห้องจำลอง

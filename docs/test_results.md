@@ -28,3 +28,53 @@
 
 **ยังไม่ถือว่าผ่าน Acceptance Criteria ของ Phase 1 ตัวจริง** เพราะยังขาด aarch64,
 กล้องจริง, เสียงออกลำโพงจริง, `vcgencmd`, และ SD image backup ของบอร์ด
+
+---
+
+# Simulation Test Results — Phase 2 Smoke Test
+
+วันที่ทดสอบ: 2026-12-21
+
+**ประเภทหลักฐาน: PC-SIM เท่านั้น** — เป็นการทดสอบว่า MediaPipe Tasks API ทำงานบนเครื่องนี้ได้
+ไม่ใช่การทดสอบความแม่นยำในการจำแนกท่ามือ และไม่ใช่ benchmark ของ Raspberry Pi 3
+
+## สภาพแวดล้อม
+
+- Ubuntu 24.04.5 LTS บน WSL2, `x86_64`
+- venv: `/home/signlab/venvs/sign2speech`
+- Python 3.12.3
+- MediaPipe 1.5.0, OpenCV 5.1.0, NumPy 2.5.5, scikit-learn 1.10.0
+- โมเดล `hand_landmarker.task` SHA-256 `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`
+- ภาพทดสอบทางการ `woman_hands.jpg` SHA-256 `70cbeb38e198c9862202e0979c21a99b40ca980d3e7b250176c85b1636a40f12`
+
+## ผลลัพธ์
+
+| ID | การทดสอบ | ผลลัพธ์จริง | สถานะ |
+|---|---|---|---|
+| SIM-P2-01 | venv และ import แพ็กเกจ | `pip check` = No broken requirements; import ได้ครบ รวมถึง `mp.tasks.vision.HandLandmarker` | ผ่าน (PC-SIM) |
+| SIM-P2-02 | Tasks API รันกับภาพมือตัวอย่าง | `num_hands=2` ตรวจได้ 2 มือ มือละ 21 landmarks | ผ่าน (PC-SIM) |
+| SIM-P2-03 | ค่า handedness ที่โมเดลรายงาน | hand 0 = Left score 0.936; hand 1 = Right score 0.962 | บันทึกไว้; ยังไม่ยืนยันทางกายวิภาค |
+| SIM-P2-04 | ภาพสีดำไม่มีมือ | คืนค่า `[]` ไม่มี detection | ผ่าน (PC-SIM) |
+| SIM-P2-05 | `num_hands=1` กับภาพสองมือ | คืน 1 detection 21 landmarks | ผ่าน (PC-SIM) |
+| SIM-P2-06 | VIDEO mode timestamp | เรียกโดยไม่มี timestamp ถูกปฏิเสธ; timestamp เพิ่มขึ้นทำงานได้; timestamp ซ้ำถูกปฏิเสธ | ผ่าน (PC-SIM) |
+| SIM-P2-07 | unittest ทั้งชุด | Ran 5 tests, OK | ผ่าน (PC-SIM) |
+| SIM-P2-08 | ภาพ annotate landmarks | [evidence/phase2_smoke_hands.jpg](evidence/phase2_smoke_hands.jpg) | ผ่าน (PC-SIM) |
+| SIM-P2-09 | FPS/latency/อุณหภูมิ/throttling ของ Pi 3 | ยังไม่ได้วัดบนบอร์ด | **ต้องทำบน Pi จริง** |
+
+## ค่าเวลาที่วัดได้ (ใช้เฉพาะ PC-SIM)
+
+จาก [evidence/phase2_smoke_landmarks.json](evidence/phase2_smoke_landmarks.json):
+
+- model initialization ประมาณ 170.5 ms
+- เรียกซ้ำกับภาพเดิม 5 ครั้งได้ 40.244, 39.760, 40.680, 41.482, 40.348 ms
+- ค่ามัธยฐาน 40.348 ms ต่อการเรียกหนึ่งครั้งบน WSL x86_64
+
+**ห้ามนำ 40.348 ms ไปแปลงเป็น FPS หรือใช้ผ่าน Decision Gate ของ Pi 3**
+เพราะเป็นคนละ CPU, RAM, runtime และเป็นการรันภาพเดิมในโหมด IMAGE ไม่ใช่กล้องจริง
+
+## ข้อสรุป
+
+- สิ่งที่พิสูจน์แล้ว: ติดตั้งและเรียก MediaPipe Tasks API ได้, wrapper คืน 21 landmarks,
+  จัดการกรณีไม่พบมือ, รับภาพ RGB ได้ และมี unit test คุมพฤติกรรมพื้นฐาน
+- สิ่งที่ยังไม่ได้พิสูจน์: ความเร็วจากกล้องจริงบน Pi 3, ความร้อน, ความแม่นยำของท่ามือไทย
+  และประสิทธิภาพเมื่อประมวลผลวิดีโอหลายเฟรม

@@ -49,6 +49,15 @@ Raspberry Pi 3
 - `espeak-ng -v th` สร้างไฟล์ WAV ภาษาไทยได้ (ไฟล์ทดสอบ 1.32 วินาที) แต่ซอฟต์แวร์ไม่พบ sound card
 - `/dev/video0` ไม่มี, `aplay -l` ไม่พบ sound card, `vcgencmd` ไม่มี — เป็นข้อจำกัดที่คาดไว้ของ WSL
 
+**เพิ่มเมื่อ Phase 2 simulation:** สร้าง venv ที่ `/home/signlab/venvs/sign2speech`,
+ติดตั้ง MediaPipe 1.5.0 / OpenCV 5.1.0 / NumPy 2.5.5 / scikit-learn 1.10.0 สำเร็จ
+และรัน Hand Landmarker กับภาพตัวอย่างทางการได้ 2 มือ มือละ 21 landmarks
+พร้อม unit tests ผ่าน 5 รายการ ดู [test_results.md](test_results.md) และ
+[evidence/phase2_smoke_hands.jpg](evidence/phase2_smoke_hands.jpg)
+
+สิ่งที่ยังไม่ได้พิสูจน์จากสิ่งนี้: ความเร็วหรือความร้อนบน Pi 3, การทำงานกับกล้องหรือวิดีโอจริง,
+ความแม่นยำของท่ามือไทย และ handedness ทางกายวิภาค
+
 หลักฐานดิบ: [evidence/phase1_baseline.txt](evidence/phase1_baseline.txt)
 
 ## 5. ความต่างจาก Raspberry Pi ที่ต้องระวัง
@@ -68,9 +77,9 @@ Raspberry Pi 3
 
 ## 6. ลำดับที่แนะนำต่อไป
 
-1. ใช้ Phase 1 simulation เป็นแบบฝึกหัด: ทวนคำสั่งใน [setup_log.md](setup_log.md) แล้วลองปิด/เปิด service เอง
-2. เริ่ม Phase 2 บน PC: สร้าง venv, ทดลองติดตั้ง MediaPipe/OpenCV ให้เข้ากับ Python 3.12 x86_64,
-   รัน sample ทางการกับภาพมือตัวอย่าง แล้วทำ `capture.py` ให้รองรับทั้งไฟล์วิดีโอและกล้อง
+1. Phase 1 simulation และ Phase 2 smoke test ผ่านแล้ว: ดูวิธีรันซ้ำใน [README.md](../README.md)
+2. ขั้นต่อไปของ Phase 2 บน PC: ทำ `src/capture.py` ให้รองรับไฟล์วิดีโอ, ทดสอบการข้ามเฟรม,
+   เขียน `tools/benchmark.py` โดยผลทุกแถวต้องติดป้าย PC-SIM และแยกจากผลของบอร์ด
 3. พัฒนา pipeline ส่วนที่เหลือด้วยวิดีโอตัวอย่าง/ข้อมูล landmark นำร่อง โดยติดป้ายผลทุกตารางว่า PC-SIM
 4. เมื่อได้บอร์ด: ทำ Phase 1 จริง → Phase 2 วัด FPS จริง → ตัดสินใจ Go/No-Go → จึงเก็บข้อมูลจริง
 
