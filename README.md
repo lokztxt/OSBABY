@@ -1,0 +1,76 @@
+# Sign2Speech — Simulation Lab
+
+โครงงานต้นแบบระบบรับรู้ท่ามือไทยแบบคงที่ แล้วแปลงเป็นข้อความและเสียงพูดบน Raspberry Pi 3
+ห้องทดลองนี้ใช้ **ซ้อมขั้นตอนตั้งแต่ Phase 1 บนคอมพิวเตอร์เครื่องนี้ก่อน** โดยยังไม่ต้องมีบอร์ด Pi 3
+
+> **สำคัญ:** ตัวเลข FPS, latency, CPU, RAM, อุณหภูมิ และผลทดสอบฮาร์ดแวร์จากเครื่องนี้เป็น
+> **PC simulation เท่านั้น** ห้ามนำไปกรอกเป็นผลการทดสอบของ Raspberry Pi 3
+
+## สถานะปัจจุบัน (2026-12-21)
+
+| รายการ | สถานะ |
+|---|---|
+| Linux lab บน WSL2 (Ubuntu 24.04.5 LTS, x86_64) | พร้อมใช้ |
+| ผู้ใช้ปกติ `signlab` มีกลุ่ม `sudo, adm, audio, video` | พร้อมใช้ |
+| systemd เป็น PID 1 | พร้อมใช้ |
+| SSH key login จาก Windows → WSL พอร์ต 2222 | ทดสอบผ่าน |
+| Git, Python venv/pip, htop, v4l-utils, ALSA utils, fswebcam, eSpeak NG, FFmpeg | ติดตั้งแล้ว |
+| กล้องและลำโพงจริงภายใน WSL | **ยังไม่ผ่าน — WSL ไม่เห็นอุปกรณ์** ต้องจำลองด้วยไฟล์วิดีโอ/เสียง และทดสอบจริงบน Pi |
+| Phase 2 (MediaPipe/benchmark) | ยังไม่เริ่มในแล็บนี้ |
+
+ดูรายละเอียดความจำลองได้/ไม่ได้ที่ [docs/simulation_guide.md](docs/simulation_guide.md)
+และผลการตรวจล่าสุดที่ [docs/test_results.md](docs/test_results.md)
+
+## วิธีการเข้า lab
+
+เปิด PowerShell หรือ Windows Terminal แล้วรัน:
+
+```powershell
+wsl -d Ubuntu-24.04
+```
+
+จะเข้าสู่ระบบในชื่อผู้ใช้ `signlab` รหัสผ่าน sudo ของแล็บนี้คือ `signlab` (ใช้เฉพาะ WSL
+เครื่องนี้เท่านั้น ไม่ใช่รหัสของ Raspberry Pi จริง) จากนั้นเข้าโฟลเดอร์โปรเจกต์:
+
+```bash
+cd /mnt/c/Users/User/Documents/deepseek-harness/default-workspace/sign2speech
+```
+
+ทดสอบ SSH key จาก Windows (ไม่ต้องใช้รหัสผ่าน):
+
+```powershell
+ssh -p 2222 -i "$env:USERPROFILE\.ssh\signlab_ed25519" signlab@127.0.0.1
+```
+
+หยุด lab ชั่วคราวได้โดยไม่ลบข้อมูล:
+
+```powershell
+wsl --terminate Ubuntu-24.04
+```
+
+## โครงสร้าง
+
+```text
+sign2speech/
+├── README.md
+├── docs/
+│   ├── simulation_guide.md   # แผนจำลองราย Phase และขอบเขตความจริง
+│   ├── setup_log.md          # บันทึกสิ่งที่ตั้งค่าจริงในแล็บ
+│   ├── decisions.md          # decisions / assumptions
+│   ├── test_results.md       # ผลทดสอบ simulation
+│   └── evidence/             # หลักฐานจากคำสั่งจริง
+├── tools/sim/                # สคริปต์สำหรับห้องทดลอง PC
+├── src/                      # ซอร์สที่จะย้ายไปใช้บน Pi ได้
+├── tests/
+├── systemd/
+├── models/
+├── data/{raw,processed,audio}/
+└── requirements.txt          # ยังไม่สร้าง: จะ pin หลังติดตั้งจริงใน Phase 2
+```
+
+## กติกาของห้องจำลอง
+
+1. แยกผล **PC-SIM** กับ **PI-ACTUAL** เสมอ
+2. ซ้อมคำสั่ง ตรรกะ และการเขียน log ได้บนคอม แต่ค่าที่ใช้ตัดสินใจ Go/No-Go ต้องวัดบน Pi 3 จริง
+3. อย่าใช้ข้อมูล landmark สังเคราะห์เพื่ออ้างความแม่นยำของโมเดลจริง
+4. ไฟล์สำคัญ เช่น SD image, วิดีโอดิบ และ private key ไม่ commit ลง Git

@@ -1,0 +1,43 @@
+# Python / local environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local secrets and private keys
+.env
+.lab-secrets/
+*.pem
+*.key
+
+# Raw media, recordings, and backups belong outside Git
+data/raw/*
+!data/raw/.gitkeep
+*.img
+*.img.xz
+*.tar
+*.tar.gz
+*.zip
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Large downloaded model weights: fetch by script/checksum instead
+models/*.task
+models/*.tflite
+models/*.onnx
+
+# Runtime output
+logs/
+*.log
+*.pid
+
+# Allow the small Phase 1 evidence log only
+!docs/evidence/phase1_baseline.txt

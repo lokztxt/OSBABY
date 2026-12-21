@@ -1,0 +1,78 @@
+# Phase 1 simulation baseline
+captured_at=2026-12-21T19:23:15+07:00
+simulation=WSL2 PC lab; results are NOT Raspberry Pi measurements
+
+## identity
+user=signlab
+hostname=DESKTOP-EJ6IPME
+uid=1000(signlab) gid=1000(signlab) groups=1000(signlab),4(adm),27(sudo),29(audio),44(video)
+/mnt/c/Users/User/Documents/deepseek-harness/default-workspace/sign2speech
+
+## architecture
+Linux DESKTOP-EJ6IPME 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+machine=x86_64
+
+## os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION_ID="24.04"
+VERSION_CODENAME=noble
+ID=ubuntu
+
+## cpu
+Architecture:                            x86_64
+CPU(s):                                  8
+Model name:                              Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+
+## memory
+               total        used        free      shared  buff/cache   available
+Mem:           5.7Gi       560Mi       4.8Gi       4.1Mi       536Mi       5.2Gi
+Swap:          2.0Gi          0B       2.0Gi
+NAME     TYPE      SIZE USED PRIO
+/dev/sdc partition   2G   0B   -2
+
+## disk
+Filesystem      Size  Used Avail Use% Mounted on
+C:\             232G   99G  133G  43% /mnt/c
+
+## pid1_and_systemd
+pid1=systemd
+systemd_state=running
+systemd 255 (255.4-1ubuntu8.19)
+
+## groups
+signlab adm sudo audio video
+
+## tools
+git          /usr/bin/git
+python3      /usr/bin/python3
+pip3         /usr/bin/pip3
+htop         /usr/bin/htop
+v4l2-ctl     /usr/bin/v4l2-ctl
+aplay        /usr/bin/aplay
+fswebcam     /usr/bin/fswebcam
+espeak-ng    /usr/bin/espeak-ng
+ffmpeg       /usr/bin/ffmpeg
+git version 2.43.0
+Python 3.12.3
+eSpeak NG text-to-speech: 1.51  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+
+## simulated_pi_hardware_checks
+NOTE: the following absence is EXPECTED in WSL and must be repeated on the real Pi.
+/dev/video0=ABSENT
+/dev/vchiq=ABSENT
+alsa_playback_devices=ABSENT
+aplay_probe=aplay: device_list:277: no soundcards found...
+v4l2_probe=Cannot open device /dev/video0, exiting.
+vcgencmd=ABSENT
+raspi-config=ABSENT
+dphys-swapfile=ABSENT
+vcgencmd_temperature=NOT_AVAILABLE_ON_PC
+vcgencmd_throttled=NOT_AVAILABLE_ON_PC
+
+## result
+classification=SIMULATION_ONLY
+use_for=learning commands, recording baseline format, practising documentation
+do_not_use_for=Pi 3 performance gate, thermal safety, camera/audio hardware acceptance
