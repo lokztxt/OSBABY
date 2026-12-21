@@ -95,24 +95,43 @@
 - `tools/webcam_hand_check.py` เปิดกล้องด้วย OpenCV VideoCapture index 0 backend DirectShow
 - ไม่บันทึกวิดีโอหรือเสียง เก็บเฟรมใน memory และเขียนเฉพาะภาพนิ่ง annotate เมื่อตรวจพบมือ
 
-## ผล attempt 1
+## ผล attempt 1 — ยังไม่มีมือในเฟรม (19:49)
 
 | ID | การทดสอบ | ผลลัพธ์จริง | สถานะ |
 |---|---|---|---|
 | SIM-CAM-01 | เปิดกล้องโน้ตบุ๊กจาก Windows Python | `CAMERA_OPEN backend=dshow requested=640x480 reported=640x480` | ผ่าน |
 | SIM-CAM-02 | อ่านเฟรมต่อเนื่อง 45 วินาที | frames_read=668, read_failures=0, observed=45.579 s | ผ่านด้านการอ่านภาพ |
-| SIM-CAM-03 | ตรวจหามือจริงจากกล้อง | frames_with_hand=0, hand_confirmed=false | **ยังไม่ยืนยัน — ไม่มีมือในมุมมอง** |
+| SIM-CAM-03 | ตรวจหามือจริงจากกล้อง | frames_with_hand=0, hand_confirmed=false | ยังไม่ยืนยันใน attempt 1 — ไม่มีมือในมุมมอง |
 | SIM-CAM-04 | ภาพที่บันทึก | ไม่มี annotated still เพราะไม่พบมือ; ไม่มีการบันทึกวิดีโอ/เสียง | เป็นไปตามออกแบบ |
 
 หลักฐาน: [evidence/webcam_hand_check.json](evidence/webcam_hand_check.json) (captured_at 19:49:28 +0700)
 
-## ค่าเวลาที่วัดได้ (Windows PC เท่านั้น)
+## ค่าเวลาของ attempt 1 (Windows PC เท่านั้น)
 
 - inference_ms_median = 18.973 ms, p95 = 33.925 ms จาก 668 การเรียก
 - อัตราลูปที่ตรวจประมาณ 668/45.579 = 14.66 เฟรมต่อวินาที รวมเวลาเปิดกล้อง ~5 วินาทีแรก
 - **ห้ามใช้ค่าเหล่านี้เป็น FPS หรือ latency ของ Raspberry Pi 3**
 
-## สิ่งที่ต้องทำต่อ
+## ผล attempt 2 — ตรวจพบมือจริง (20:03:51)
 
-หันหน้าจอ/กล้องมาทางผู้ใช้ ให้เห็นฝ่ามือข้างเดียวชัดเจนในระยะประมาณ 40–60 ซม.
-แล้วรัน attempt ใหม่จนได้ `hand_confirmed=true` พร้อมภาพ annotated และ landmarks 21 จุด
+ผู้ใช้ขยับให้ฝ่ามือข้างเดียวเข้าอยู่ในกรอบกล้อง แล้วรัน `tools/webcam_hand_check.py`
+ด้วย `--seconds 30 --num-hands 1` อีกครั้ง
+
+| ID | การทดสอบ | ผลลัพธ์จริง | สถานะ |
+|---|---|---|---|
+| SIM-CAM-05 | เปิดกล้องและรับเฟรม | backend=dshow, 640×480, frames_read=4, read_failures=0 | ผ่าน |
+| SIM-CAM-06 | ตรวจหามือต่อเนื่อง 3 เฟรม | frames_with_hand=3, hand_confirmed=true | **ผ่าน (PC-SIM-LIVE-WEBCAM)** |
+| SIM-CAM-07 | จำนวน landmarks | landmark_count=21 จากมือจริงหน้ากล้อง | **ผ่าน** |
+| SIM-CAM-08 | handedness ที่โมเดลรายงาน | `Left`, score 0.92345 | บันทึกตามโมเดล; ยังไม่ยืนยันทางกายวิภาค |
+| SIM-CAM-09 | ภาพ annotate | [evidence/webcam_hand_check.jpg](evidence/webcam_hand_check.jpg) | ผ่าน; มีใบหน้าผู้ใช้ จึงเก็บในเครื่องไม่ commit |
+
+**สรุป attempt 2:** กล้องโน้ตบุ๊กจริง + Windows Python + MediaPipe 1.5.0 ตรวจจับมือและคืน
+21 landmarks ได้สำเร็จภายในเวลาที่สังเกต 1.137 วินาที (รวมการ initialization ครั้งแรก)
+ยังไม่มีการบันทึกวิดีโอหรือเสียง
+
+**ข้อจำกัดสำคัญ**
+
+- นี่คือการตรวจพบมือ/landmarks ไม่ใช่การรู้จำท่ามือไทย และไม่ใช่ผล FPS ของ Raspberry Pi 3
+- ค่า handedness เป็นเพียง label ที่โมเดลรายงาน ยังต้องตรวจกับข้อมูลจริงก่อนออกแบบกฎพลิกแกน x
+- ภาพหลักฐานจากกล้องมีข้อมูลไบโอเมตริก (ใบหน้า) จึงไม่ควร commit หรือส่งต่อโดยไม่จำเป็น
+- ยังไม่ได้ทดสอบ VIDEO mode ต่อเนื่องกับกล้องจริงใน attempt นี้; โค้ดใช้ IMAGE mode รายเฟรม

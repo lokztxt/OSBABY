@@ -1,7 +1,7 @@
 {
   "evidence_type": "PC-SIM-LIVE-WEBCAM",
   "warning": "Laptop x86_64 webcam smoke test only; not a Pi 3 benchmark or Thai-sign accuracy result",
-  "captured_at": "2026-12-21T19:49:28+0700",
+  "captured_at": "2026-12-21T20:03:51+0700",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "machine": "AMD64",
@@ -24,31 +24,31 @@
     "note": "Logical device reported by OpenCV; physical camera is the laptop webcam"
   },
   "attempt": {
-    "watch_seconds": 45.0,
+    "watch_seconds": 30.0,
     "min_consecutive": 3,
     "num_hands": 1,
-    "observed_seconds": 45.579,
-    "frames_read": 668,
+    "observed_seconds": 1.137,
+    "frames_read": 4,
     "read_failures": 0,
-    "frames_with_hand": 0
+    "frames_with_hand": 3
   },
   "result": {
-    "hand_confirmed": false,
-    "first_hand_seconds": null,
-    "confirmed_seconds": null,
-    "landmark_count": null,
-    "handedness_model_output": null,
-    "handedness_score": null,
+    "hand_confirmed": true,
+    "first_hand_seconds": 0.586,
+    "confirmed_seconds": 0.664,
+    "landmark_count": 21,
+    "handedness_model_output": "Left",
+    "handedness_score": 0.92345,
     "note": "handedness is the model's reported label, not an independently verified anatomical label"
   },
   "pc_sim_timing_only": {
-    "inference_calls": 668,
-    "inference_ms_median": 18.973,
-    "inference_ms_p95": 33.925,
+    "inference_calls": 4,
+    "inference_ms_median": 35.153,
+    "inference_ms_p95": 73.207,
     "warning": "Windows laptop with webcam; not comparable to Raspberry Pi 3 FPS or latency"
   },
   "saved": {
-    "annotated_still": null,
+    "annotated_still": "C:\\Users\\User\\Documents\\deepseek-harness\\default-workspace\\sign2speech\\docs\\evidence\\webcam_hand_check.jpg",
     "raw_video_recorded": false,
     "audio_recorded": false
   }

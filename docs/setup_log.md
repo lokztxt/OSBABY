@@ -379,3 +379,26 @@ python -m unittest discover -s tests -v
 
 **สิ่งที่ยังไม่ได้ยืนยัน:** ยังไม่ได้ยืนยันว่า MediaPipe ตรวจจับมือจากกล้องสดของกล้องตัวนี้ได้
 จนกว่าจะมีมืออยู่ในภาพและได้ `hand_confirmed=true`
+
+## S-109 ลองกล้องครั้งที่ 2 — พบมือจริง
+
+**เงื่อนไข:** ผู้ใช้จัดให้ฝ่ามือข้างเดียวอยู่ในกรอบกล้อง แล้วสั่งรันซ้ำด้วย
+
+```powershell
+& C:\Users\User\venvs\sign2speech-win\Scripts\python.exe tools\webcam_hand_check.py --seconds 30 --out docs\evidence\webcam_hand_check.jpg
+```
+
+**ผลลัพธ์จริง (2026-12-21T20:03:51+0700)**
+
+- `CAMERA_OPEN backend=dshow requested=640x480 reported=640x480`
+- frames_read=4, frames_with_hand=3, read_failures=0
+- พบมือครั้งแรกที่ 0.586 วินาที และยืนยันต่อเนื่อง 3 เฟรมที่ 0.664 วินาที
+- `landmark_count=21`, handedness ที่โมเดลรายงาน=`Left`, score=0.92345
+- inference_ms_median 35.153 ms, p95 73.207 ms จาก 4 การเรียก (Windows PC เท่านั้น)
+- ภาพ annotate ถูกเก็บในเครื่องที่ [evidence/webcam_hand_check.jpg](evidence/webcam_hand_check.jpg)
+  แต่ถูก `.gitignore` เพราะมีใบหน้าผู้ใช้
+- หลักฐานตัวเลข: [evidence/webcam_hand_check.json](evidence/webcam_hand_check.json)
+- ไม่บันทึกวิดีโอหรือเสียง; เป็นการรันโหมด IMAGE รายเฟรม ไม่ใช่ VIDEO tracking ต่อเนื่อง
+
+**สรุป:** ยืนยันได้ว่า laptop webcam ตัวจริง + OpenCV + MediaPipe Tasks API ตรวจจับมือและ
+คืน landmarks 21 จุดได้บน Windows PC นี้ แต่ยังไม่ใช่ผลการทดสอบบน Raspberry Pi 3

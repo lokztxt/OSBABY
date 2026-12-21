@@ -17,7 +17,7 @@
 | Git, Python venv/pip, htop, v4l-utils, ALSA utils, fswebcam, eSpeak NG, FFmpeg | ติดตั้งแล้ว |
 | กล้องและลำโพงจริงภายใน WSL | **ยังไม่ผ่าน — WSL ไม่เห็นอุปกรณ์** ต้องจำลองด้วยไฟล์วิดีโอ/เสียง และทดสอบจริงบน Pi |
 | Phase 2: MediaPipe Hand Landmarker smoke test บน PC | ผ่าน — ภาพตัวอย่างทางการ 2 มือ ได้มือละ 21 landmarks |
-| กล้องโน้ตบุ๊กผ่าน Windows Python (คนละตัวกับ WSL) | เปิดได้ 640×480; อ่าน 668 เฟรมใน 45.58 วินาทีโดยไม่ล้มเหลว แต่ยังไม่พบมือในเฟรม |
+| กล้องโน้ตบุ๊กผ่าน Windows Python (คนละตัวกับ WSL) | **ผ่าน** — พบมือจริงต่อเนื่อง 3 เฟรม ได้ 21 landmarks; ภาพ annotate เก็บไว้ในเครื่องแต่ไม่ commit |
 | Phase 2: benchmark FPS/อุณหภูมิบน Pi 3 | **ยังไม่ได้ทำ — ต้องรอฮาร์ดแวร์จริง** |
 
 ดูรายละเอียดความจำลองได้/ไม่ได้ที่ [docs/simulation_guide.md](docs/simulation_guide.md)
@@ -91,6 +91,7 @@ cd C:\Users\User\Documents\deepseek-harness\default-workspace\sign2speech
 
 โปรแกรมจะไม่บันทึกวิดีโอหรือเสียง เก็บเฟรมในหน่วยความจำ และบันทึกภาพนิ่งที่วาด landmarks เฉพาะเมื่อพบมือ
 ผลล่าสุดดูที่ [docs/evidence/webcam_hand_check.json](docs/evidence/webcam_hand_check.json)
+ภาพ annotate จากกล้องมีใบหน้าผู้ใช้ จึงเก็บไว้ในเครื่องเท่านั้นและถูก ignore ไม่ commit ลง Git
 
 ## โครงสร้าง
 

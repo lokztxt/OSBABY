@@ -39,5 +39,8 @@ logs/
 *.log
 *.pid
 
+# Live-camera stills may contain the user's face; keep locally, do not commit.
+docs/evidence/webcam_*.jpg
+
 # Allow the small Phase 1 evidence log only
 !docs/evidence/phase1_baseline.txt
