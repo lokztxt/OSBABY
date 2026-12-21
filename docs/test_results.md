@@ -19,6 +19,7 @@
 | SIM-P1-11 | USB camera / V4L2 | `/dev/video0` ไม่มี; v4l2-ctl เปิดไม่ได้ | **ยังทดสอบไม่ได้ใน WSL** |
 | SIM-P1-12 | อุณหภูมิ/throttling ของ Pi | ไม่มี `vcgencmd`, `/dev/vchiq`; อ่านค่าไม่ได้ | **ต้องทำบน Pi จริง** |
 | SIM-P1-13 | SD image backup | ยังไม่ได้ export snapshot WSL; ยังไม่มีความหมายเทียบเท่า SD image ของ Pi | ยังไม่ทำ |
+| SIM-P1-14 | SSH key จาก WSL ไปยัง sshd ใน WSL | คัดลอก key เข้า Linux home สิทธิ์ 600 แล้ว `ssh signlab-local` ได้ `SSH_ALIAS_OK` | ผ่าน (simulation) |
 
 ## ข้อสรุป
 

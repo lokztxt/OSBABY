@@ -36,11 +36,26 @@ wsl -d Ubuntu-24.04
 cd /mnt/c/Users/User/Documents/deepseek-harness/default-workspace/sign2speech
 ```
 
-ทดสอบ SSH key จาก Windows (ไม่ต้องใช้รหัสผ่าน):
+ทดสอบ SSH key จาก **Windows PowerShell** (ไม่ต้องใช้รหัสผ่าน):
 
 ```powershell
 ssh -p 2222 -i "$env:USERPROFILE\.ssh\signlab_ed25519" signlab@127.0.0.1
 ```
+
+ถ้าอยู่ใน **WSL bash** ให้ใช้ key ที่คัดลอกไว้ใน Linux home แล้วเรียก alias ที่ตั้งไว้:
+
+```bash
+ssh signlab-local
+```
+
+หรือระบุเอง:
+
+```bash
+ssh -p 2222 -i ~/.ssh/signlab_ed25519 signlab@127.0.0.1
+```
+
+> `$env:USERPROFILE` เป็นไวยากรณ์ของ PowerShell เท่านั้น ห้ามนำไปวางใน WSL bash
+> เพราะ bash จะไม่ขยายค่านี้และจะหาไฟล์ไม่พบ
 
 หยุด lab ชั่วคราวได้โดยไม่ลบข้อมูล:
 

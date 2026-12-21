@@ -163,6 +163,44 @@ ssh -p 2222 -i "$env:USERPROFILE\.ssh\signlab_ed25519" signlab@127.0.0.1 ...
 **ข้อจำกัด:** นี่เป็นการ restart WSL VM ไม่เทียบเท่าริบูต Raspberry Pi จาก SD card และไม่พิสูจน์ว่า
 บริการจะเริ่มเองหลังไฟเข้าโดยไม่ต้อง login
 
+## S-008 แก้ปัญหา SSH key เมื่อเรียกจาก WSL bash
+
+**อาการที่ผู้ใช้พบ:** วางคำสั่ง PowerShell `ssh -p 2222 -i "$env:USERPROFILE\.ssh\signlab_ed25519" ...`
+ลงใน WSL bash แล้วได้
+`Warning: Identity file :USERPROFILE\.ssh\signlab_ed25519 not accessible: No such file or directory`
+และ `Permission denied (publickey)`
+
+**สาเหตุ:** WSL bash ไม่รู้จัก `$env:USERPROFILE` (เป็นรูปแบบของ PowerShell) จึงไม่พบ private key
+ส่วน sshd ยังทำงานปกติ
+
+**วิธีแก้ที่ทำจริงใน lab**
+
+1. คัดลอก key จาก Windows path ที่ WSL มองเห็นเข้า Linux home:
+
+```bash
+install -m 600 -o signlab -g signlab /mnt/c/Users/User/.ssh/signlab_ed25519 /home/signlab/.ssh/signlab_ed25519
+```
+
+2. สร้าง `~/.ssh/config` สิทธิ์ `600`:
+
+```sshconfig
+Host signlab-local
+    HostName 127.0.0.1
+    Port 2222
+    User signlab
+    IdentityFile ~/.ssh/signlab_ed25519
+    IdentitiesOnly yes
+```
+
+**ผลทดสอบหลังแก้**
+
+- จาก WSL: `ssh signlab-local` ได้ `SSH_ALIAS_OK` และ `DESKTOP-EJ6IPME`
+- จาก WSL แบบระบุพาธ: `ssh -i /home/signlab/.ssh/signlab_ed25519 -p 2222 signlab@127.0.0.1` สำเร็จ
+- จาก Windows PowerShell ยังใช้คำสั่งเดิมกับ `$env:USERPROFILE` ได้ตามปกติ
+
+**บทเรียน:** ตรวจ shell ก่อนวางคำสั่ง และอ่าน warning เรื่องพาธของ identity file
+เพราะนั่นคือสาเหตุที่ทำให้ fallback ไปใช้ password แล้วถูกปฏิเสธ
+
 ## รายการที่ต้องทำซ้ำบน Pi 3 จริง
 
 - [ ] เขียน Raspberry Pi OS Lite 64-bit Bookworm ด้วย Raspberry Pi Imager และจด build จริง
