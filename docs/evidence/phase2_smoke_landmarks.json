@@ -1,7 +1,7 @@
 {
   "evidence_type": "PC-SIM",
   "warning": "x86_64 WSL smoke test only; not a Pi 3 benchmark and not a gesture accuracy result",
-  "captured_at": "2026-12-21T19:41:02+0700",
+  "captured_at": "2026-12-21T19:43:52+0700",
   "environment": {
     "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
     "machine": "x86_64",
@@ -266,15 +266,15 @@
     ]
   },
   "pc_sim_timing_only": {
-    "model_init_ms": 170.514,
+    "model_init_ms": 217.442,
     "repeat_still_inference_ms": [
-      40.244,
-      39.76,
-      40.68,
-      41.482,
-      40.348
+      37.823,
+      36.881,
+      39.431,
+      38.685,
+      36.748
     ],
-    "repeat_still_median_ms": 40.348,
+    "repeat_still_median_ms": 37.823,
     "warning": "Repeated identical still images in WSL; not FPS or latency on Raspberry Pi 3"
   },
   "outputs": {

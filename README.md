@@ -17,6 +17,7 @@
 | Git, Python venv/pip, htop, v4l-utils, ALSA utils, fswebcam, eSpeak NG, FFmpeg | ติดตั้งแล้ว |
 | กล้องและลำโพงจริงภายใน WSL | **ยังไม่ผ่าน — WSL ไม่เห็นอุปกรณ์** ต้องจำลองด้วยไฟล์วิดีโอ/เสียง และทดสอบจริงบน Pi |
 | Phase 2: MediaPipe Hand Landmarker smoke test บน PC | ผ่าน — ภาพตัวอย่างทางการ 2 มือ ได้มือละ 21 landmarks |
+| กล้องโน้ตบุ๊กผ่าน Windows Python (คนละตัวกับ WSL) | เปิดได้ 640×480; อ่าน 668 เฟรมใน 45.58 วินาทีโดยไม่ล้มเหลว แต่ยังไม่พบมือในเฟรม |
 | Phase 2: benchmark FPS/อุณหภูมิบน Pi 3 | **ยังไม่ได้ทำ — ต้องรอฮาร์ดแวร์จริง** |
 
 ดูรายละเอียดความจำลองได้/ไม่ได้ที่ [docs/simulation_guide.md](docs/simulation_guide.md)
@@ -78,6 +79,19 @@ python tools/smoke_hand_landmarker.py 2>/tmp/mediapipe_info.log
 ภาพที่วาดโครงมือแล้วอยู่ที่ [docs/evidence/phase2_smoke_hands.jpg](docs/evidence/phase2_smoke_hands.jpg)
 ข้อความ `INFO:` ของ MediaPipe ที่ส่งออก stderr เป็นเพียง log ปกติ ไม่ใช่ error
 
+## ทดสอบกับกล้องโน้ตบุ๊กสด
+
+WSL มองไม่เห็น `/dev/video0` แต่ Windows Python ใช้กล้องโน้ตบุ๊กได้โดยตรง
+สร้าง venv ฝั่ง Windows ไว้ที่ `C:\Users\User\venvs\sign2speech-win` แล้วรันจาก **Windows PowerShell**:
+
+```powershell
+cd C:\Users\User\Documents\deepseek-harness\default-workspace\sign2speech
+& C:\Users\User\venvs\sign2speech-win\Scripts\python.exe tools\webcam_hand_check.py --seconds 15
+```
+
+โปรแกรมจะไม่บันทึกวิดีโอหรือเสียง เก็บเฟรมในหน่วยความจำ และบันทึกภาพนิ่งที่วาด landmarks เฉพาะเมื่อพบมือ
+ผลล่าสุดดูที่ [docs/evidence/webcam_hand_check.json](docs/evidence/webcam_hand_check.json)
+
 ## โครงสร้าง
 
 ```text
@@ -92,12 +106,14 @@ sign2speech/
 ├── tools/sim/                # สคริปต์สำหรับห้องทดลอง PC
 ├── tools/smoke_hand_landmarker.py
 ├── tools/download_models.sh
+├── tools/webcam_hand_check.py # กล้องสดผ่าน Windows Python
 ├── src/hand_tracker.py       # MediaPipe Tasks API wrapper พร้อมย้ายไปใช้บน Pi
 ├── tests/                    # unittest + ภาพตัวอย่างขนาดเล็ก
 ├── systemd/
 ├── models/                   # ไม่เก็บไฟล์โมเดลใน Git; ดาวน์โหลดด้วย tools/download_models.sh
 ├── data/{raw,processed,audio}/
-└── requirements-sim-pc.txt   # เวอร์ชันที่ใช้ได้จริงบน PC; ไม่ใช่ชุดสำหรับ Pi
+├── requirements-sim-pc.txt   # เวอร์ชันที่ใช้ได้จริงใน WSL; ไม่ใช่ชุดสำหรับ Pi
+└── requirements-sim-windows-camera.txt # เวอร์ชันของ Windows venv สำหรับกล้องโน้ตบุ๊ก
 ```
 
 ## กติกาของห้องจำลอง

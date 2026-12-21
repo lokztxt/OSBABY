@@ -78,3 +78,41 @@
   จัดการกรณีไม่พบมือ, รับภาพ RGB ได้ และมี unit test คุมพฤติกรรมพื้นฐาน
 - สิ่งที่ยังไม่ได้พิสูจน์: ความเร็วจากกล้องจริงบน Pi 3, ความร้อน, ความแม่นยำของท่ามือไทย
   และประสิทธิภาพเมื่อประมวลผลวิดีโอหลายเฟรม
+
+---
+
+# Simulation Test Results — Live Laptop Webcam (Windows host)
+
+วันที่ทดสอบ: 2026-12-21
+
+**ประเภทหลักฐาน: PC-SIM-LIVE-WEBCAM** — ใช้กล้องโน้ตบุ๊กจริงบน Windows x86_64
+แต่ไม่ใช่กล้องบน Raspberry Pi และไม่ใช่ผลความแม่นยำท่ามือไทย
+
+## การเตรียม Windows runtime
+
+- Windows Python 3.12.14 (bundled runtime) สร้าง venv แยกที่ `C:\Users\User\venvs\sign2speech-win`
+- ติดตั้ง mediapipe 1.5.0, opencv-python 5.1.0.95, numpy 2.5.5 สำเร็จ
+- `tools/webcam_hand_check.py` เปิดกล้องด้วย OpenCV VideoCapture index 0 backend DirectShow
+- ไม่บันทึกวิดีโอหรือเสียง เก็บเฟรมใน memory และเขียนเฉพาะภาพนิ่ง annotate เมื่อตรวจพบมือ
+
+## ผล attempt 1
+
+| ID | การทดสอบ | ผลลัพธ์จริง | สถานะ |
+|---|---|---|---|
+| SIM-CAM-01 | เปิดกล้องโน้ตบุ๊กจาก Windows Python | `CAMERA_OPEN backend=dshow requested=640x480 reported=640x480` | ผ่าน |
+| SIM-CAM-02 | อ่านเฟรมต่อเนื่อง 45 วินาที | frames_read=668, read_failures=0, observed=45.579 s | ผ่านด้านการอ่านภาพ |
+| SIM-CAM-03 | ตรวจหามือจริงจากกล้อง | frames_with_hand=0, hand_confirmed=false | **ยังไม่ยืนยัน — ไม่มีมือในมุมมอง** |
+| SIM-CAM-04 | ภาพที่บันทึก | ไม่มี annotated still เพราะไม่พบมือ; ไม่มีการบันทึกวิดีโอ/เสียง | เป็นไปตามออกแบบ |
+
+หลักฐาน: [evidence/webcam_hand_check.json](evidence/webcam_hand_check.json) (captured_at 19:49:28 +0700)
+
+## ค่าเวลาที่วัดได้ (Windows PC เท่านั้น)
+
+- inference_ms_median = 18.973 ms, p95 = 33.925 ms จาก 668 การเรียก
+- อัตราลูปที่ตรวจประมาณ 668/45.579 = 14.66 เฟรมต่อวินาที รวมเวลาเปิดกล้อง ~5 วินาทีแรก
+- **ห้ามใช้ค่าเหล่านี้เป็น FPS หรือ latency ของ Raspberry Pi 3**
+
+## สิ่งที่ต้องทำต่อ
+
+หันหน้าจอ/กล้องมาทางผู้ใช้ ให้เห็นฝ่ามือข้างเดียวชัดเจนในระยะประมาณ 40–60 ซม.
+แล้วรัน attempt ใหม่จนได้ `hand_confirmed=true` พร้อมภาพ annotated และ landmarks 21 จุด

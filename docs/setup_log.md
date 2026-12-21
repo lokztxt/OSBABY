@@ -347,3 +347,35 @@ python -m unittest discover -s tests -v
 - [ ] ทดลองประมวลผลวิดีโอแบบข้ามเฟรมและเก็บเวลาเฉพาะ PC-SIM
 - [ ] เขียน `tools/benchmark.py` โดยแยกป้าย PC-SIM และรองรับการวัดจริงบน Pi
 - [ ] เมื่อได้บอร์ด: benchmark 60 วินาที × 6 การตั้งค่า และทดสอบความร้อน 10 นาทีบน Pi 3 จริง
+
+## S-108 ลองใช้กล้องโน้ตบุ๊กสดผ่าน Windows Python
+
+**เหตุผล:** ผู้ใช้ต้องการทดสอบกับกล้องโน้ตบุ๊กทันที WSL มองไม่เห็น `/dev/video0`
+แต่ Windows มองเห็นอุปกรณ์ `HP Wide Vision HD Camera` สถานะ OK และ Windows Python เปิดกล้องได้
+
+**การเตรียม**
+
+- ตรวจ registry consent ของ webcam: `Value=Allow`
+- สร้าง venv ฝั่ง Windows ที่ `C:\Users\User\venvs\sign2speech-win` ด้วย bundled Python 3.12.14
+- ติดตั้ง `mediapipe`, `opencv-python`, `numpy`; ได้ MediaPipe 1.5.0, OpenCV 5.1.0.95, NumPy 2.5.5
+- บันทึกเวอร์ชันฝั่ง Windows ไว้ใน `requirements-sim-windows-camera.txt`
+- เขียน `tools/webcam_hand_check.py` ให้เก็บภาพใน memory, ไม่บันทึกวิดีโอหรือเสียง
+  และบันทึกภาพ annotate เฉพาะเมื่อพบมือต่อเนื่องอย่างน้อย 3 เฟรม
+
+**คำสั่งที่ใช้**
+
+```powershell
+& C:\Users\User\venvs\sign2speech-win\Scripts\python.exe tools\webcam_hand_check.py --seconds 45
+```
+
+**ผล attempt 1**
+
+- เปิดกล้องสำเร็จ: `CAMERA_OPEN backend=dshow requested=640x480 reported=640x480`
+- อ่าน 668 เฟรมใน 45.579 วินาที, `read_failures=0`
+- `frames_with_hand=0`, `hand_confirmed=false` เพราะภาพที่กล้องเห็นเป็นห้องและไม่มีมืออยู่ในเฟรม
+- inference_ms_median 18.973 ms, p95 33.925 ms (Windows PC เท่านั้น)
+- ไม่มี annotated still และไม่มีการบันทึกวิดีโอหรือเสียง
+- หลักฐาน: [evidence/webcam_hand_check.json](evidence/webcam_hand_check.json)
+
+**สิ่งที่ยังไม่ได้ยืนยัน:** ยังไม่ได้ยืนยันว่า MediaPipe ตรวจจับมือจากกล้องสดของกล้องตัวนี้ได้
+จนกว่าจะมีมืออยู่ในภาพและได้ `hand_confirmed=true`

@@ -72,6 +72,11 @@ Raspberry Pi 3
 | เสียง | ไม่มี playback device; สร้างไฟล์เสียงได้ | ลำโพง 3.5 mm ผ่าน ALSA |
 | อุณหภูมิ/throttle | อ่านไม่ได้ | `vcgencmd measure_temp`, `vcgencmd get_throttled` |
 
+**เพิ่มเติมจากการทดลองกล้องสด:** WSL ยังมองไม่เห็นกล้อง แต่ Windows Python บนเครื่องเดียวกัน
+เปิดกล้องโน้ตบุ๊กได้ที่ 640×480 ผ่าน DirectShow และใช้ `HandTracker` ตัวเดียวกันได้
+ดังนั้น functional lab จึงมีสองเส้นทาง: ไฟล์ภาพ/วิดีโอใน WSL และกล้องสดผ่าน Windows helper
+ผลจากกล้องโน้ตบุ๊กยังคงเป็น PC-SIM-LIVE-WEBCAM ไม่ใช่ผลของ Raspberry Pi 3
+
 ดังนั้นคำสั่งที่ใช้ดูแลซอฟต์แวร์ส่วนใหญ่จะคล้ายกัน แต่ **อย่าคัดลอกเวอร์ชันแพ็กเกจจาก WSL ไป pin
 บน Pi โดยไม่ติดตั้งและทดสอบจริง** และควรเก็บ `requirements.txt` จาก Pi จริงแยกจาก PC
 
