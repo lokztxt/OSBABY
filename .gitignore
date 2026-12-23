@@ -17,7 +17,7 @@ Thumbs.db
 *.key
 
 # Raw media, recordings, and backups belong outside Git
-
+data/raw/*
 !data/raw/.gitkeep
 *.img
 *.img.xz
