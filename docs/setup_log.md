@@ -402,3 +402,36 @@ python -m unittest discover -s tests -v
 
 **สรุป:** ยืนยันได้ว่า laptop webcam ตัวจริง + OpenCV + MediaPipe Tasks API ตรวจจับมือและ
 คืน landmarks 21 จุดได้บน Windows PC นี้ แต่ยังไม่ใช่ผลการทดสอบบน Raspberry Pi 3
+
+
+---
+
+# Setup Log — Raspberry Pi 3 (PI-ACTUAL)
+
+วันที่: 2026-12-25 (Asia/Bangkok)
+
+## P1-001 เชื่อมต่อ SSH แบบใช้ key และเก็บ baseline
+
+- **Host:** `pi0205@pi0205` (SSH key login ผ่านจาก Windows PowerShell)
+- **Architecture (`uname -m`):** `aarch64`
+- **OS:** Debian GNU/Linux 12 (bookworm)
+- **Python:** `3.11.2`
+- **RAM:** 905Mi total, 272Mi used, 633Mi available
+- **Swap:** 511Mi (0B used)
+- **Disk (`/`):** 29G total, 5.1G used, 22G free (19%)
+- **Groups:** `pi0205 adm dialout cdrom sudo audio video plugdev games users input render netdev lpadmin gpio i2c spi`
+- **Temperature:** `44.0'C` (รอบแรก), `45.6'C` (รอบสองหลังเสียบเต้าเสียบใหม่)
+- **Throttle (`vcgencmd get_throttled`):** `0x50005` (ทั้งก่อนและหลังเปลี่ยนเต้าเสียบ — พบ under-voltage และ throttling น่าจะมาจากสาย micro-USB หรืออะแดปเตอร์)
+- **Audio (`aplay -l`):** พบ `card 0: vc4-hdmi`, `card 1: bcm2835 Headphones` (3.5mm)
+- **Video (`/dev/video*`):** ยังไม่พบ `/dev/video0` (ยังไม่ได้เสียบ USB webcam)
+
+## P1-002 ติดตั้งเครื่องมือ Phase 1.6 และทดสอบเสียง 3.5mm
+
+- มีอยู่แล้ว: `git`, `python3`, `python3-venv` (3.11.2-1+b1), `python3-pip` (23.0.1+dfsg-1+rpt1), `htop`, `v4l-utils` (`v4l2-ctl`), `alsa-utils` (`aplay`), `ffmpeg`
+- ติดตั้งเพิ่ม: `sudo apt install -y fswebcam espeak-ng` (สำเร็จ)
+- ทดสอบเสียงไทยออกหูฟัง 3.5mm:
+  ```bash
+  espeak-ng -v th -w /tmp/test_th.wav 'สวัสดีครับ ทดสอบเสียงภาษาไทย'
+  aplay -D plughw:1,0 /tmp/test_th.wav
+  ```
+  ผลลัพธ์: เล่นไฟล์สำเร็จ (exit code 0, `22050 Hz, Mono`)

@@ -1,0 +1,3 @@
+mode,resolution,num_hands,repeats,median_ms,min_ms,max_ms,inference_fps,hands_detected,ram_used_mb,temp,throttled
+image,640x480,1,10,761.2,450.9,1028.2,1.31,1,431.6,temp=49.4'C,throttled=0x50000
+image,320x240,1,10,862.3,448.8,961.0,1.16,1,428.3,temp=48.9'C,throttled=0x50005

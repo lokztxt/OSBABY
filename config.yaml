@@ -1,0 +1,25 @@
+# Sign2Speech configuration (update after USB webcam benchmark on Pi 3)
+camera:
+  device_index: 0
+  width: 320
+  height: 240
+  fourcc: MJPG
+  buffer_size: 1
+
+inference:
+  model_path: models/hand_landmarker.task
+  num_hands: 1
+  min_detection_confidence: 0.5
+  min_presence_confidence: 0.5
+  min_tracking_confidence: 0.5
+  process_every_n_frames: 2
+
+smoothing:
+  window_size: 5
+  min_confidence: 0.6
+  debounce_seconds: 1.5
+
+audio:
+  backend: prerecorded  # prerecorded | espeak-ng | gtts
+  alsa_device: plughw:1,0
+  audio_dir: data/audio
