@@ -1,0 +1,19 @@
+{
+  "sklearn_version": "1.10.0",
+  "feature_mode": "mean",
+  "use_z": true,
+  "add_distances": true,
+  "num_features": 136,
+  "best_model_name": "KNN",
+  "cv_accuracy": 0.9131,
+  "confidence_threshold": 0.7,
+  "classes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "trained_at": "2026-12-27T21:31:00"
+}
